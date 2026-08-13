@@ -16,7 +16,11 @@ function App() {
     return () => clearTimeout(timer);
   }, []);
 
-  const filteredFoods = foods.filter((food) => {
+  const filteredFoods = [];
+
+  for (let i = 0; i < foods.length; i++) {
+    const food = foods[i];
+
     const matchSearch = food.name
       .toLowerCase()
       .includes(search.toLowerCase());
@@ -24,16 +28,20 @@ function App() {
     const matchCategory =
       category === "Semua" || food.category === category;
 
-    return matchSearch && matchCategory;
-  });
+    if (matchSearch && matchCategory) {
+      filteredFoods.push(food);
+    }
+  }
 
   const addToCart = (food) => {
     setCart((currentCart) => [...currentCart, food]);
   };
-  const totalPrice = cart.reduce(
-  (total, food) => total + food.price,
-  0
-);
+
+  let totalPrice = 0;
+
+  for (let i = 0; i < cart.length; i++) {
+    totalPrice += cart[i].price;
+  }
 
   return (
     <div className="min-h-screen bg-gray-100 p-10">
@@ -44,15 +52,16 @@ function App() {
       <p className="mb-6 text-center text-gray-600">
         Keranjang: {cart.length} item
       </p>
+
       <div className="mx-auto mb-8 max-w-md">
-   <input
-    type="text"
-    placeholder="Cari makanan..."
-    value={search}
-    onChange={(e) => setSearch(e.target.value)}
-    className="w-full rounded-lg border bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-black"
-     />
-  </div>
+        <input
+          type="text"
+          placeholder="Cari makanan..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full rounded-lg border bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-black"
+        />
+      </div>
 
       <div className="mb-8 flex justify-center gap-3">
         <button
@@ -101,45 +110,45 @@ function App() {
       </div>
 
       <div className="mx-auto mb-8 max-w-3xl rounded-xl border bg-white p-5 shadow-sm">
-  <h2 className="mb-4 text-xl font-bold">
-    Keranjang
-  </h2>
+        <h2 className="mb-4 text-xl font-bold">
+          Keranjang
+        </h2>
 
-  {cart.length === 0 ? (
-    <p className="text-gray-500">
-      Keranjang masih kosong.
-    </p>
-  ) : (
-    <>
-          <div className="space-y-3">
-            {cart.map((food, index) => (
-              <div
-                key={`${food.id}-${index}`}
-                className="flex items-center justify-between border-b pb-3"
-              >
-                <div>
-                  <p className="font-medium">
-                    {food.name}
-                  </p>
+        {cart.length === 0 ? (
+          <p className="text-gray-500">
+            Keranjang masih kosong.
+          </p>
+        ) : (
+          <>
+            <div className="space-y-3">
+              {cart.map((food, index) => (
+                <div
+                  key={`${food.id}-${index}`}
+                  className="flex items-center justify-between border-b pb-3"
+                >
+                  <div>
+                    <p className="font-medium">
+                      {food.name}
+                    </p>
 
-                  <p className="text-sm text-gray-500">
-                    Rp{food.price.toLocaleString("id-ID")}
-                  </p>
+                    <p className="text-sm text-gray-500">
+                      Rp{food.price.toLocaleString("id-ID")}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
 
-          <div className="mt-4 flex justify-between font-bold">
-            <span>Total</span>
+            <div className="mt-4 flex justify-between font-bold">
+              <span>Total</span>
 
-            <span>
-              Rp{totalPrice.toLocaleString("id-ID")}
-            </span>
-          </div>
-        </>
-      )}
-    </div>
+              <span>
+                Rp{totalPrice.toLocaleString("id-ID")}
+              </span>
+            </div>
+          </>
+        )}
+      </div>
 
       {loading ? (
         <p className="text-center text-gray-500">
